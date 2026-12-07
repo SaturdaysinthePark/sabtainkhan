@@ -55,3 +55,34 @@
   to = "/greek-family-tree/:splat"
   status = 301
   force = true
+
+# /gundam is served by a separate Netlify site (repo:
+# SaturdaysinthePark/gundam-teardown), proxied in the same way as the two above
+# — but it needs one extra hop that they don't.
+#
+# greek-family-tree is built with an absolute base and published under
+# /greek-family-tree/ on its own site, so its asset URLs already carry the mount
+# path. The Gundam app is built with Vite base = './', so its assets are relative
+# ("./assets/index-*.js") and only resolve when the browser's base directory is
+# /gundam/ — which a rewrite cannot provide, since it leaves the address bar alone.
+#
+# A "/gundam" -> "/gundam/" 301 cannot provide it either: the CDN strips the
+# trailing slash before the rules run, so the rule matches its own target and
+# loops forever (see 698ef99). Netlify's docs are explicit — "you cannot use a
+# redirect rule to add or remove a trailing slash".
+#
+# So the entry point lands on /gundam/index.html instead: a distinct path that no
+# rule rewrites back, whose base directory is /gundam/. Both "/gundam" and
+# "/gundam/" hit the first rule, since matching ignores the trailing slash.
+
+[[redirects]]
+  from = "/gundam"
+  to = "/gundam/index.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/gundam/*"
+  to = "https://gundam-teardown.netlify.app/:splat"
+  status = 200
+  force = true
